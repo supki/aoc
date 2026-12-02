@@ -5,12 +5,6 @@
   (with-open [r (io/reader path)]
     (mapv parse-long (line-seq r))))
 
-(defn most-frequent [xs]
-  (map key (sort-by val > xs)))
-
-(defn least-frequent [xs]
-  (map key (sort-by val < xs)))
-
 (defn solve [path cmp]
   (->> path
        read-input-to-vec
