@@ -11,7 +11,7 @@
        frequencies
        (sort-by val cmp)
        (map key)
-       (take 3) ;
+       (take 3)
        (reduce *)))
 
 (defn solve-part1 [path]
