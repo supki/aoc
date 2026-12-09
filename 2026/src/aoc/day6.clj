@@ -83,3 +83,56 @@
        make-grid
        middle
        middle))
+
+(defn coordify-grid [g]
+  (apply concat
+    (map-indexed
+      (fn [r row]
+        (map-indexed
+          (fn [c v] [[r c] v]) row)) g)))
+
+(defn coordified-grid->coordinates [cg]
+  (into {}
+    (for [[coords id] cg]
+      [id coords])))
+
+(defn transpose-grid [g]
+  (apply mapv vector g))
+
+(defn reverse-grid [g]
+  (vec (reverse g)))
+
+(defn all-grid-orientations [g]
+  (let [t transpose-grid
+        r reverse-grid]
+    [g
+     (r g)
+     (t (r g))
+     (r (t (r g)))
+     (t (r (t (r g))))
+     (t g)
+     (r (t g))
+     (t (r (t g)))]))
+
+(defn translate-at [cgc {:keys [id coords]}]
+  (mapv - coords (get cgc id)))
+
+(defn lookup-at [cgc d id]
+  (mapv + (get cgc id) d))
+
+(defn check-at [cgc {:keys [id coords]} d]
+  (= coords (lookup-at cgc d id)))
+
+(defn find-valid-orientation [g p1 p2 p3]
+  (let [cg (coordify-grid g)
+        cgc (coordified-grid->coordinates cg)
+        d (translate-at cgc p1)]
+    (and
+      (check-at cgc p2 d)
+      (check-at cgc p3 d)
+      [cgc d])))
+
+(defn solve-part2 [path p1 p2 p3 target]
+  (let [g (->> path read-input all-connections make-grid)
+        [cgc d] (some #(find-valid-orientation % p1 p2 p3) (all-grid-orientations g))]
+    (lookup-at cgc d target)))
