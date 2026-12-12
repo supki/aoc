@@ -28,18 +28,14 @@
 (defn press-button [cmds n]
   (map #(apply-command % n) cmds))
 
-(defn pressing-buttons-with-fuel [cmds x fuel]
+(defn pressing-buttons-with-fuel [cmds x fuel-max]
   (loop [seen #{x}
-         xs [[x fuel]]]
-    (if (empty? xs)
+         xs #{x}
+         fuel fuel-max]
+    (if (or (zero? fuel) (empty? xs))
       seen
-      (let [[x fuel] (first xs)]
-        (if (zero? fuel)
-          (recur (into seen [x]) (vec (rest xs)))
-          (let [ys0 (press-button cmds x)
-                seen+ (into seen [x])
-                ys1 (filter (complement seen+) ys0)]
-            (recur seen+ (into (vec (rest xs)) (map (fn [y] [y (dec fuel)]) ys1)))))))))
+      (let [ys (into #{} (comp (mapcat #(press-button cmds %)) (remove seen)) xs)]
+        (recur (into seen ys) ys (dec fuel))))))
 
 (defn pressing-buttons-layered [cmds x]
   (loop [seen #{x}
